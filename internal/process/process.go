@@ -3,7 +3,6 @@ package process
 
 import (
 	"fake-kernel/internal/kal"
-	"sync"
 	"time"
 )
 
@@ -34,6 +33,14 @@ type ProcessManager interface {
 
 	// RestoreProcessContext 恢复进程上下文
 	RestoreProcessContext(pid int) (*ProcessContext, error)
+}
+
+// ProcessMemory 进程内存信息
+type ProcessMemory struct {
+	VirtualAddress uintptr   // 虚拟地址
+	PhysicalPages  []uintptr // 物理页地址列表
+	Size           uint64    // 内存大小（字节）
+	Permissions    string    // 内存权限（rwx）
 }
 
 // Process 进程结构
