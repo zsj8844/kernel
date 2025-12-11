@@ -9,6 +9,7 @@ import (
 
 // ResultCoordinator 结果协调器
 type ResultCoordinator interface {
+
 	// WaitForResult 等待结果
 	WaitForResult(requestID string, timeout time.Duration) (*interceptor.InterruptResponse, error)
 

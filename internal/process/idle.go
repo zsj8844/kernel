@@ -5,7 +5,7 @@ import "sync"
 
 // IdleProcessManager 空闲进程管理器
 type IdleProcessManager struct {
-	idleProcesses []*Process
+	idleProcesses []*Process //
 	maxIdle       int
 	mu            sync.RWMutex
 }
