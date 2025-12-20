@@ -1,28 +1,47 @@
 # 主配置文件
-#配置这个文件下/home/zhang/桌面/内核/internal/kal/module.go的初始化模块配置
-#例如
-# config.yaml（主配置文件）
-#modules:
+# 配置这个文件下/home/zhang/桌面/core/internal/kal/module.go的初始化模块配置
+# 例如
+
+modules:
   # 1. VCPU模块的配置
-#  - name: "vcpu"
-#    enabled: true  # 启用这个模块
-#    dependencies: ["process_manager", "scheduler"]  # 依赖进程管理器、调度器
-#    config:  # VCPU的自定义参数（对应你VCPU里的time_slice、线程数）
-#      time_slice: "10ms"
-#      thread_count: 4
+  - name: "vcpu"
+    enabled: true  # 启用这个模块
+    dependencies: ["process_manager", "scheduler"]  # 依赖进程管理器、调度器
+    config:  # VCPU的自定义参数（对应你VCPU里的time_slice、线程数）
+      time_slice: "10ms"
+      thread_count: 4
 
   # 2. 中断拦截器模块的配置
-#  - name: "interceptor"
-#    enabled: true
-#    dependencies: ["syscall_dispatcher"]  # 依赖系统调用分发器
-#    config:
-#      max_traced_pids: 100  # 最多同时拦截100个进程
-#      syscall_filter: ["write", "read"]  # 只拦截write/read系统调用
+  - name: "interceptor"
+    enabled: true
+    dependencies: ["syscall_dispatcher"]  # 依赖系统调用分发器
+    config:
+      max_traced_pids: 100  # 最多同时拦截100个进程
+      syscall_filter: ["write", "read"]  # 只拦截write/read系统调用
 
   # 3. 调度器模块的配置
-#  - name: "scheduler"
-#    enabled: true
-#    dependencies: ["process_manager"]
-#    config:
-#      policy: "round_robin"  # 用轮转调度策略
-#      time_slice: "10ms"
+  - name: "scheduler"
+    enabled: true
+    dependencies: ["process_manager"]
+    config:
+      policy: "round_robin"  # 用轮转调度策略
+      time_slice: "10ms"
+
+  # 4. 进程管理器模块配置
+  - name: "process_manager"
+    enabled: true
+    config:
+      max_processes: 1000
+
+  # 5. 内存管理器模块配置
+  - name: "memory_manager"
+    enabled: true
+    config:
+      total_memory: "1GB"
+      page_size: "4KB"
+
+  # 6. 系统调用分发器模块配置
+  - name: "syscall_dispatcher"
+    enabled: true
+    config:
+      max_syscalls: 500

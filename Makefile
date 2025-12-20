@@ -1,17 +1,32 @@
-# 构建和测试命令
-.PHONY: build test clean run debug
+# 主Makefile
+
+.PHONY: all build run clean test ebpf
+
+all: build
 
 build:
-	go build -o bin/fake-kernel ./cmd/fake-kernel
+	@echo "Building fake-kernel..."
+	go build -o bin/fake-kernel main.go
+	@echo "Build completed!"
 
-test:
-	go test ./internal/... -v
+run:
+	@echo "Running fake-kernel..."
+	sudo ./bin/fake-kernel
 
 clean:
-	rm -rf bin/ logs/
+	@echo "Cleaning up..."
+	rm -rf bin/
+	@echo "Clean completed!"
 
-run: build
-	./bin/fake-kernel
+test:
+	@echo "Running tests..."
+	go test ./...
 
-debug: build
-	gdb ./bin/fake-kernel
+ebpf:
+	@echo "Building eBPF programs..."
+	@(cd internal/interceptor && $(MAKE) all)
+
+.PHONY: generate-ebpf
+generate-ebpf:
+	@echo "Generating eBPF Go bindings..."
+	cd internal/interceptor && go generate ./...

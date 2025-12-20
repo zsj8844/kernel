@@ -1,2 +1,41 @@
 # 开发环境配置
-//正在运行的时候，将通过这个文件更改状态
+# 正在运行的时候，将通过这个文件更改状态
+
+modules:
+  # 在开发环境中启用所有模块以便测试
+  - name: "vcpu"
+    enabled: true
+    dependencies: ["process_manager", "scheduler"]
+    config:
+      time_slice: "5ms"  # 开发环境中使用较短的时间片
+      thread_count: 2    # 开发环境中减少线程数
+
+  - name: "interceptor"
+    enabled: true
+    dependencies: ["syscall_dispatcher"]
+    config:
+      max_traced_pids: 10
+      syscall_filter: ["write", "read", "open", "close"]
+
+  - name: "scheduler"
+    enabled: true
+    dependencies: ["process_manager"]
+    config:
+      policy: "round_robin"
+      time_slice: "5ms"
+
+  - name: "process_manager"
+    enabled: true
+    config:
+      max_processes: 100
+
+  - name: "memory_manager"
+    enabled: true
+    config:
+      total_memory: "512MB"
+      page_size: "4KB"
+
+  - name: "syscall_dispatcher"
+    enabled: true
+    config:
+      max_syscalls: 300

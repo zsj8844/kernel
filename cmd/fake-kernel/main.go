@@ -24,14 +24,20 @@ func main() {
 	// 初始化假内核
 	if err := fakeKernel.Initialize(); err != nil {
 		fmt.Printf("Failed to initialize fake kernel: %v\n", err)
+		// 添加更详细的错误信息
+		fmt.Printf("详细错误信息: %+v\n", err)
 		os.Exit(1)
 	}
 
 	// 启动假内核
 	if err := fakeKernel.Run(); err != nil {
 		fmt.Printf("Failed to run fake kernel: %v\n", err)
+		// 添加更详细的错误信息
+		fmt.Printf("详细错误信息: %+v\n", err)
 		os.Exit(1)
 	}
+
+	fmt.Println("Fake Kernel is now running. Press Ctrl+C to stop.")
 
 	// 设置信号处理
 	sigChan := make(chan os.Signal, 1)
@@ -44,6 +50,8 @@ func main() {
 	// 关闭假内核
 	if err := fakeKernel.Shutdown(); err != nil {
 		fmt.Printf("Error shutting down fake kernel: %v\n", err)
+		// 添加更详细的错误信息
+		fmt.Printf("详细错误信息: %+v\n", err)
 	}
 
 	fmt.Println("Fake Kernel Stopped.")

@@ -18,6 +18,9 @@ type DecisionMaker interface {
 	RegisterHandler(interruptNum int, handler DecisionHandler) error
 }
 
+type ActionType struct {
+}
+
 // Decision 决策结果
 type Decision struct {
 	RequestID   string
@@ -39,7 +42,10 @@ type SimpleDecisionMaker struct {
 
 // NewSimpleDecisionMaker 创建简单决策器
 func NewSimpleDecisionMaker() *SimpleDecisionMaker {
-	// TODO: 实现构造函数
+	return &SimpleDecisionMaker{
+		handlers:     make(map[int]DecisionHandler),
+		syscallTable: make(map[int]bool),
+	}
 }
 
 // TODO: 实现DecisionMaker接口

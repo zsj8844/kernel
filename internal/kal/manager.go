@@ -33,6 +33,7 @@ func NewManager() *Manager {
 func (m *Manager) Register(module Module, config ModuleConfig) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+
 	name := module.Name()
 	if _, exists := m.modules[name]; exists {
 		return fmt.Errorf("模块%s已存在", name)

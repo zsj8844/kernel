@@ -3,6 +3,7 @@ package interceptor
 
 import (
 	"fake-kernel/internal/kal"
+	"sync"
 )
 
 // Interceptor 中断截取器接口
@@ -23,7 +24,7 @@ type Interceptor interface {
 
 	// SetCallback 设置回调函数
 	SetCallback(cb InterceptCallback)
-	//设置中断处理的回调函数，是 “假内核” 介入处理的关键 —— 当拦截到中断时，通过该回调将中断信息传递给处理逻辑（如权限判断、本地处理等）。
+	//设置中断处理的回调函数，是 "假内核" 介入处理的关键 —— 当拦截到中断时，通过该回调将中断信息传递给处理逻辑（如权限判断、本地处理等）。
 }
 
 // InterceptCallback 截取回调函数
@@ -52,7 +53,7 @@ type InterruptResponse struct {
 	ErrorCode int        // 错误码
 }
 
-//是假内核处理完 InterruptRequest 后的 “输出结果”，用于告知拦截器后续操作，核心字段：
+//是假内核处理完 InterruptRequest 后的 "输出结果"，用于告知拦截器后续操作，核心字段：
 //    RequestID：与请求的 ID 对应，确保在多请求场景下不混淆。
 //    Action：处理动作类型（ActionType），决定中断的后续流向：
 //        ActionHandleLocally：假内核本地处理（如模拟系统调用结果，不转发给真实内核）。
@@ -82,4 +83,102 @@ type RegState struct {
 
 //配合 InterruptResponse 的 Action 字段使用，明确告诉假内核后续该走「本地处理」还是「转发内核」流程，是架构中 "CanHandle 判断后执行具体动作" 的核心枚举标识。
 
-// TODO: 实现Interceptor接口
+// BaseInterceptor 基础拦截器实现
+type BaseInterceptor struct {
+	name             string
+	status           kal.ModuleStatus
+	interceptedCount int
+	callback         InterceptCallback
+	tracedPIDs       map[int]bool
+	mu               sync.RWMutex
+}
+
+// NewBaseInterceptor 创建基础拦截器
+func NewBaseInterceptor(name string) *BaseInterceptor {
+	return &BaseInterceptor{
+		name:       name,
+		tracedPIDs: make(map[int]bool),
+		status: kal.ModuleStatus{
+			Name:      name,
+			IsRunning: false,
+		},
+	}
+}
+
+// Name 返回模块名称
+func (bi *BaseInterceptor) Name() string {
+	return bi.name
+}
+
+// Init 初始化模块
+func (bi *BaseInterceptor) Init() error {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.status.IsRunning = false
+	return nil
+}
+
+// Start 启动模块
+func (bi *BaseInterceptor) Start() error {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.status.IsRunning = true
+	return nil
+}
+
+// Stop 停止模块
+func (bi *BaseInterceptor) Stop() error {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.status.IsRunning = false
+	return nil
+}
+
+// GetStatus 获取模块状态
+func (bi *BaseInterceptor) GetStatus() kal.ModuleStatus {
+	bi.mu.RLock()
+	defer bi.mu.RUnlock()
+	return bi.status
+}
+
+// SetDependency 设置依赖
+func (bi *BaseInterceptor) SetDependency(name string, module kal.Module) {
+	// 空实现
+}
+
+// InterceptProcess 开始截取进程
+func (bi *BaseInterceptor) InterceptProcess(pid int) error {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.tracedPIDs[pid] = true
+	return nil
+}
+
+// StopIntercept 停止截取
+func (bi *BaseInterceptor) StopIntercept(pid int) error {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	delete(bi.tracedPIDs, pid)
+	return nil
+}
+
+// GetInterceptedCount 获取截取计数
+func (bi *BaseInterceptor) GetInterceptedCount() int {
+	bi.mu.RLock()
+	defer bi.mu.RUnlock()
+	return bi.interceptedCount
+}
+
+// SetCallback 设置回调函数
+func (bi *BaseInterceptor) SetCallback(cb InterceptCallback) {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.callback = cb
+}
+
+// incrementInterceptedCount 增加拦截计数
+func (bi *BaseInterceptor) incrementInterceptedCount() {
+	bi.mu.Lock()
+	defer bi.mu.Unlock()
+	bi.interceptedCount++
+}
